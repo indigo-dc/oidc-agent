@@ -4,9 +4,24 @@
 #include "defines/agent_values.h"
 #include "token_handler.h"
 #include "utils/disableTracing.h"
+#include "utils/file_io/oidc_file_io.h"
 #include "utils/listUtils.h"
 #include "utils/logger.h"
+#include "utils/oidc_error.h"
+#include "utils/printer.h"
 #include "utils/string/stringUtils.h"
+
+static void printErrorResponse(const char*                 name,
+                               struct agent_error_response err) {
+  if (!errorMessageIsForError(err.error, OIDC_ENOACCOUNT)) {
+    oidcagent_printErrorResponse(err);
+    return;
+  }
+  printAccountNotFoundError(name);
+  if (err.help) {
+    printImportant("%s", err.help);
+  }
+}
 
 int main(int argc, char** argv) {
   platform_disable_tracing();
@@ -38,7 +53,7 @@ int main(int argc, char** argv) {
         strValid(arguments.application_name) ? arguments.application_name
                                              : "oidc-token");
     if (response.type == AGENT_RESPONSE_TYPE_ERROR) {
-      oidcagent_printErrorResponse(response.error_response);
+      printErrorResponse(arguments.args[0], response.error_response);
       secFreeAgentResponse(response);
       exit(EXIT_FAILURE);
     }
@@ -59,7 +74,7 @@ int main(int argc, char** argv) {
                             // api
 
   if (response.type == AGENT_RESPONSE_TYPE_ERROR) {
-    oidcagent_printErrorResponse(response.error_response);
+    printErrorResponse(arguments.args[0], response.error_response);
     //    oidcagent_perror();
     secFreeAgentResponse(response);
     exit(EXIT_FAILURE);

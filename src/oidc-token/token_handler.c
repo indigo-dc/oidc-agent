@@ -21,7 +21,12 @@ void token_handleIdToken(const unsigned char useIssuerInsteadOfShortname,
                                                     : REQUEST_IDTOKEN_ACCOUNT,
                                                 name, "oidc-token");
   if (response == NULL) {
-    oidc_perror();
+    if (remote && oidc_errno == OIDC_EENVVAR) {
+      // Not configured locally and there is no remote agent to ask
+      printAccountNotFoundError(name);
+    } else {
+      oidc_perror();
+    }
     exit(EXIT_FAILURE);
   }
   INIT_KEY_VALUE(/* IPC_KEY_STATUS, */ OIDC_KEY_ERROR, OIDC_KEY_IDTOKEN);
@@ -35,7 +40,11 @@ void token_handleIdToken(const unsigned char useIssuerInsteadOfShortname,
   secFree(response);
   KEY_VALUE_VARS(/* status,  */ error, id_token);
   if (_error) {  // error
-    printError("%s\n", _error);
+    if (errorMessageIsForError(_error, OIDC_ENOACCOUNT)) {
+      printAccountNotFoundError(name);
+    } else {
+      printError("%s\n", _error);
+    }
     SEC_FREE_KEY_VALUES();
     exit(EXIT_FAILURE);
   }

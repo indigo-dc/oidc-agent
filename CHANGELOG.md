@@ -19,6 +19,12 @@
 - Fixed the misleading `Error: success` message on case-insensitive file systems (e.g. macOS) when the case of the
   passed shortname does not match the account configuration. The error is now `No account configured with that short
   name`.
+- `oidc-gen` now requires the exact case of the shortname when reauthenticating, deleting, renaming, or editing an
+  account configuration, also on case-insensitive file systems.
+
+### Enhancements
+
+- `oidc-gen`, `oidc-add`, and `oidc-token` now suggest the correct shortname if it only differs in case.
 
 ## oidc-agent 5.3.9
 

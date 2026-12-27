@@ -196,8 +196,8 @@ void reauthenticate(const char* shortname, struct arguments* arguments) {
         "You have to specify a shortname to update the refresh token for it\n");
     exit(EXIT_FAILURE);
   }
-  if (!oidcFileDoesExist(shortname)) {
-    printError("No account configuration found with that shortname\n");
+  if (!oidcFileDoesExistCaseSensitive(shortname)) {
+    printAccountNotFoundError(shortname);
     exit(EXIT_FAILURE);
   }
   struct resultWithEncryptionPassword result =
@@ -233,8 +233,8 @@ void gen_handleRename(const char*             shortname,
     printError("You have to specify a shortname to rename it\n");
     exit(EXIT_FAILURE);
   }
-  if (!oidcFileDoesExist(shortname)) {
-    printError("No account configuration found with that shortname\n");
+  if (!oidcFileDoesExistCaseSensitive(shortname)) {
+    printAccountNotFoundError(shortname);
     exit(EXIT_FAILURE);
   }
   const char* new_shortname = arguments->rename;
@@ -499,9 +499,8 @@ struct oidc_account* manual_genNewAccount(
     needName(account, !arguments->manual, arguments->args[0], arguments->cnid);
     char* shortname = account_getName(account);
     if (arguments->edit &&
-        (!strValid(shortname) || !oidcFileDoesExist(shortname))) {
-      printError("No account configuration exists with shortname '%s'.\n",
-                 shortname ?: "");
+        (!strValid(shortname) || !oidcFileDoesExistCaseSensitive(shortname))) {
+      printAccountNotFoundError(shortname);
       secFreeAccount(account);
       exit(EXIT_FAILURE);
     }
@@ -959,8 +958,8 @@ void handleDelete(const struct arguments* arguments) {
     oidc_perror();
     exit(EXIT_FAILURE);
   }
-  if (!oidcFileDoesExist(arguments->args[0])) {
-    printError("No account with that shortname configured\n");
+  if (!oidcFileDoesExistCaseSensitive(arguments->args[0])) {
+    printAccountNotFoundError(arguments->args[0]);
     exit(EXIT_FAILURE);
   }
   char* json = getDecryptedOidcFileFor(arguments->args[0], arguments->pw_cmd,
