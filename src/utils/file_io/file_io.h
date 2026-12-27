@@ -23,6 +23,8 @@ oidc_error_t readBinaryFile(const char* path, char** buffer, size_t* size,
 char*        getLineFromFILE(FILE* fp);
 char*        getLineFromFile(const char* path);
 int          fileDoesExist(const char* path);
+char*        getFileNameInOtherCase(const char* path);
+int          fileDoesExistCaseSensitive(const char* path);
 int          dirExists(const char* path);
 oidc_error_t createDir(const char* path);
 int          removeFile(const char* path);

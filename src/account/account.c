@@ -329,7 +329,7 @@ void secFreeAccountContent(struct oidc_account* p) {
  * @return 1 if the configuration exists, 0 if not
  */
 int accountConfigExists(const char* accountname) {
-  return oidcFileDoesExist(accountname);
+  return oidcFileDoesExistCaseSensitive(accountname);
 }
 
 /** @fn char* getAccountNameList(struct oidc_account* p, size_t size)

@@ -10,6 +10,8 @@ oidc_error_t writeOidcFile(const char* filename, const char* text);
 oidc_error_t appendOidcFile(const char* filename, const char* text);
 char*        readOidcFile(const char* filename, unsigned char log_error);
 int          oidcFileDoesExist(const char* filename);
+int          oidcFileDoesExistCaseSensitive(const char* filename);
+void         printAccountNotFoundError(const char* shortname);
 int          removeOidcFile(const char* filename);
 char*        concatToOidcDir(const char* filename);
 list_t*      getLinesFromOidcFile(const char* filename);

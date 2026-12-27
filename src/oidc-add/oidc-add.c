@@ -6,6 +6,7 @@
 #include "utils/config/issuerConfig.h"
 #include "utils/disableTracing.h"
 #include "utils/file_io/fileUtils.h"
+#include "utils/file_io/oidc_file_io.h"
 #include "utils/logger.h"
 #include "utils/printer.h"
 #include "utils/string/stringUtils.h"
@@ -51,8 +52,7 @@ int main(int argc, char** argv) {
     if (!(arguments.remove && arguments.remote)) {  // If connected with
                                                     // remote agent a remove
       // uses a shortname that does not exist locally
-      oidc_errno = OIDC_ENOACCOUNT;
-      oidc_perror();
+      printAccountNotFoundError(account);
       exit(EXIT_FAILURE);
     }
   }

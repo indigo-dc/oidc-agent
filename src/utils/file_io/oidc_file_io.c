@@ -11,6 +11,7 @@
 #include "utils/listUtils.h"
 #include "utils/logger.h"
 #include "utils/memory.h"
+#include "utils/printer.h"
 #include "utils/string/stringUtils.h"
 
 /** @fn char* readOidcFile(const char* filename)
@@ -58,6 +59,37 @@ int oidcFileDoesExist(const char* filename) {
   int   b    = fileDoesExist(path);
   secFree(path);
   return b;
+}
+
+/** @fn int oidcFileDoesExistCaseSensitive(const char* filename)
+ * @brief checks if a file with exactly this name exists in the oidc dir, also
+ * on case-insensitive file systems
+ * @param filename the file to be checked
+ * @return 1 if the file does exist, 0 if not
+ */
+int oidcFileDoesExistCaseSensitive(const char* filename) {
+  char* path = concatToOidcDir(filename);
+  int   b    = fileDoesExistCaseSensitive(path);
+  secFree(path);
+  return b;
+}
+
+/** @fn void printAccountNotFoundError(const char* shortname)
+ * @brief prints the error for a shortname without account configuration; if
+ * there is a configuration that only differs in case, its name is suggested
+ * @param shortname the shortname that was not found
+ */
+void printAccountNotFoundError(const char* shortname) {
+  char* path  = strValid(shortname) ? concatToOidcDir(shortname) : NULL;
+  char* other = getFileNameInOtherCase(path);
+  secFree(path);
+  if (other) {
+    printError("Error: %s. Did you mean '%s'?\n",
+               oidc_serrorFor(OIDC_ENOACCOUNT), other);
+  } else {
+    printError("Error: %s\n", oidc_serrorFor(OIDC_ENOACCOUNT));
+  }
+  secFree(other);
 }
 
 list_t* getPossibleOidcDirLocations() {

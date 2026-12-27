@@ -53,7 +53,7 @@ char* getAutoloadConfig(const char* shortname, const char* issuer,
     oidc_setArgNullFuncError(__func__);
     return NULL;
   }
-  if (!oidcFileDoesExist(shortname)) {
+  if (!oidcFileDoesExistCaseSensitive(shortname)) {
     oidc_errno = OIDC_ENOACCOUNT;
     return NULL;
   }
