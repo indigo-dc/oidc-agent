@@ -5,6 +5,7 @@
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -215,6 +216,62 @@ oidc_error_t appendFile(const char* path, const char* text) {
  */
 int fileDoesExist(const char* path) {
   return path ? access(path, F_OK) == 0 ? 1 : 0 : 0;
+}
+
+/** @fn char* getFileNameInOtherCase(const char* path)
+ * @brief searches for a file whose name only differs in case
+ * @note only the last path component is compared
+ * @param path the path to the file
+ * @return the name (without directory) of a file that only differs in case from
+ * @p path; has to be freed after usage. @c NULL if there is no such file, if a
+ * file with exactly the given name exists, or if the directory cannot be listed
+ */
+char* getFileNameInOtherCase(const char* path) {
+  if (path == NULL) {
+    return NULL;
+  }
+  const char* slash = strrchr(path, '/');
+  const char* name  = slash ? slash + 1 : path;
+  char*       dirpath =
+      slash ? oidc_strncopy(path, name - path) : oidc_strcopy(".");
+  DIR* dir = opendir(dirpath);
+  secFree(dirpath);
+  if (dir == NULL) {
+    return NULL;
+  }
+  char*          other = NULL;
+  struct dirent* entry;
+  while ((entry = readdir(dir)) != NULL) {
+    if (strcmp(entry->d_name, name) == 0) {
+      secFree(other);
+      other = NULL;
+      break;
+    }
+    if (other == NULL && strcasecmp(entry->d_name, name) == 0) {
+      other = oidc_strcopy(entry->d_name);
+    }
+  }
+  closedir(dir);
+  return other;
+}
+
+/** @fn int fileDoesExistCaseSensitive(const char* path)
+ * @brief checks if a file exists and that the case of its name matches, also on
+ * case-insensitive file systems (e.g. the macOS default)
+ * @note only the last path component is compared. If the directory cannot be
+ * listed, the result is the same as for @c fileDoesExist
+ * @param path the path to the file to be checked
+ * @return 1 if the file does exist, 0 if not or if the name on disk only
+ * differs in case
+ */
+int fileDoesExistCaseSensitive(const char* path) {
+  if (!fileDoesExist(path)) {
+    return 0;
+  }
+  char* other = getFileNameInOtherCase(path);
+  int   ret   = other == NULL;
+  secFree(other);
+  return ret;
 }
 
 /** @fn int dirExists(const char* path)

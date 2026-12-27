@@ -13,7 +13,7 @@
 void token_handleIdToken(const unsigned char useIssuerInsteadOfShortname,
                          const char*         name) {
   unsigned char remote   = useIssuerInsteadOfShortname ? 0
-                           : oidcFileDoesExist(name)   ? 0
+                           : oidcFileDoesExistCaseSensitive(name) ? 0
                                                        : 1;
   char*         response = ipc_cryptCommunicate(remote,
                                         useIssuerInsteadOfShortname

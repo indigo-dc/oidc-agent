@@ -60,6 +60,19 @@ int oidcFileDoesExist(const char* filename) {
   return b;
 }
 
+/** @fn int oidcFileDoesExistCaseSensitive(const char* filename)
+ * @brief checks if a file with exactly this name exists in the oidc dir, also
+ * on case-insensitive file systems
+ * @param filename the file to be checked
+ * @return 1 if the file does exist, 0 if not
+ */
+int oidcFileDoesExistCaseSensitive(const char* filename) {
+  char* path = concatToOidcDir(filename);
+  int   b    = fileDoesExistCaseSensitive(path);
+  secFree(path);
+  return b;
+}
+
 list_t* getPossibleOidcDirLocations() {
   char* pathDotConfig = fillEnvVarsInPath(AGENTDIR_LOCATION_CONFIG);
   char* pathDot       = fillEnvVarsInPath(AGENTDIR_LOCATION_DOT);

@@ -531,6 +531,8 @@ struct oidc_account* _getLoadedUnencryptedAccount(
     case OIDC_SUCCESS:
       account = db_getAccountDecryptedByShortname(short_name);
       if (account == NULL) {
+        // The loaded config has a different shortname than the requested one
+        oidc_errno = OIDC_ENOACCOUNT;
         ipc_writeOidcErrnoToPipe(pipes);
       }
       return account;

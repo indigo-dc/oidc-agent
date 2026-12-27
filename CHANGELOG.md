@@ -12,6 +12,14 @@
 <!-- ### Dependencies -->
 <!--  -->
 
+## Unreleased
+
+### Bugfixes
+
+- Fixed the misleading `Error: success` message on case-insensitive file systems (e.g. macOS) when the case of the
+  passed shortname does not match the account configuration. The error is now `No account configured with that short
+  name`.
+
 ## oidc-agent 5.3.9
 
 ### Security
